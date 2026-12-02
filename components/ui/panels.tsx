@@ -12,6 +12,7 @@ const SEQUENCES = {
   intro: {
     id: "landing-page",
     totalFrames: 125,
+    startFrame: 6, // resting frame before the visitor scrolls
     directory: `/sequences/intro`,
     // Lighter set for phones: every 2nd frame, 1080px wide, lossy webp
     mobile: { totalFrames: 63, directory: `/sequences/intro-mobile` },
@@ -19,6 +20,7 @@ const SEQUENCES = {
   outro: {
     id: "what-we-offer",
     totalFrames: 129,
+    startFrame: 1,
     directory: `/sequences/outro`,
     mobile: { totalFrames: 65, directory: `/sequences/outro-mobile` },
   },
@@ -407,6 +409,9 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
   const layoutCacheRef = useRef<{ top: number; height: number }[]>([]);
   const scrollYRef = useRef(0);
   const [showScrollIndicator, setShowScrollIndicator] = useState(true);
+  const [scrollIdle, setScrollIdle] = useState(true); // visible from the start
+  const lastScrollYRef = useRef(0);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 1. Preload images
   useEffect(() => {
@@ -512,6 +517,13 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
   // 1.5 Cache layout positions
   useEffect(() => {
     const updateLayoutCache = () => {
+      // Pull the intro sequence up under the sticky header so the very first
+      // scroll already drives the animation (no blank gap to scroll through).
+      const introEl = containerRefs.current[0];
+      const headerEl = document.querySelector("header");
+      if (introEl && headerEl) {
+        introEl.style.marginTop = `-${headerEl.offsetHeight}px`;
+      }
       layoutCacheRef.current = containerRefs.current.map((el) => {
         if (!el) return { top: 0, height: 0 };
         const rect = el.getBoundingClientRect();
@@ -560,13 +572,18 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
           const totalFrames = mobile
             ? config.mobile.totalFrames
             : config.totalFrames;
-          const targetFrameIndex = Math.max(
+          // startFrame is expressed in full-set frames; scale for the lighter set
+          const startFrame = Math.max(
             1,
+            Math.round((config.startFrame * totalFrames) / config.totalFrames),
+          );
+          const targetFrameIndex = Math.max(
+            startFrame,
             Math.min(totalFrames, Math.ceil(progress * totalFrames)),
           );
 
           if (frameRefs.current[index] === undefined)
-            frameRefs.current[index] = 1;
+            frameRefs.current[index] = startFrame;
           frameRefs.current[index] +=
             (targetFrameIndex - frameRefs.current[index]) *
             (mobile ? 0.3 : 0.12);
@@ -621,6 +638,23 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
   }, []);
 
   // 3. Scroll indicator — intro at index 0, outro at index 9
+  const updateIndicatorZone = useCallback(() => {
+    const introLayout = layoutCacheRef.current[0];
+    const outroLayout = layoutCacheRef.current[9];
+    let shouldShow = false;
+    if (!introLayout) return; // layout not measured yet: keep current state
+
+    // Show anywhere while a sequence is still playing (until its last frame)
+    const inSequence = (layout: { top: number; height: number }) => {
+      const top = layout.top - scrollYRef.current;
+      const scrollable = layout.height - window.innerHeight;
+      return top <= window.innerHeight * 0.6 && top > -scrollable;
+    };
+    if (inSequence(introLayout)) shouldShow = true;
+    if (outroLayout && inSequence(outroLayout)) shouldShow = true;
+    setShowScrollIndicator(shouldShow);
+  }, []);
+
   const handleScroll = useCallback(() => {
     scrollYRef.current = window.scrollY;
 
@@ -632,25 +666,28 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
       return;
     }
 
-    const introLayout = layoutCacheRef.current[0];
-    const outroLayout = layoutCacheRef.current[9];
-    let shouldShow = false;
+    updateIndicatorZone();
 
-    if (introLayout) {
-      const top = introLayout.top - scrollYRef.current;
-      if (top > -150) shouldShow = true;
-    }
-    if (outroLayout && !shouldShow) {
-      const top = outroLayout.top - scrollYRef.current;
-      if (top <= 500 && top > -150) shouldShow = true;
-    }
-    setShowScrollIndicator(shouldShow);
-  }, []);
+    // Hide while scrolling, bring the hint back after a 2 second pause.
+    // (The initial call on mount isn't a scroll, so the hint stays visible.)
+    if (window.scrollY === lastScrollYRef.current) return;
+    lastScrollYRef.current = window.scrollY;
+    setScrollIdle(false);
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = setTimeout(() => {
+      // re-check the zone: the layout cache may not exist yet on first load
+      updateIndicatorZone();
+      setScrollIdle(true);
+    }, 2000);
+  }, [updateIndicatorZone]);
 
   useEffect(() => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    };
   }, [handleScroll]);
 
   return (
@@ -830,11 +867,14 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
       })}
 
       {showScrollIndicator && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 animate-bounce text-[#9EA9BA] flex flex-col items-center">
-          <span className="text-sm font-medium mb-2">Scroll to explore</span>
+        <div
+          aria-hidden={!scrollIdle}
+          className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-40 pointer-events-none text-[#9EA9BA] flex flex-col items-center transition-opacity duration-500 ${scrollIdle ? "opacity-100 animate-bounce" : "opacity-0"}`}
+        >
+          <span className="text-lg font-medium mb-2">Scroll to explore</span>
           <svg
-            width="24"
-            height="24"
+            width="40"
+            height="40"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
