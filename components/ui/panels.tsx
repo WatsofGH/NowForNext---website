@@ -294,6 +294,7 @@ const ClientsPanel = ({ id }: { id: SectionId }) => {
     { src: `/logos/campina_logo.webp`, alt: "campina_logo" },
     { src: `/logos/jumbo_logo.webp`, alt: "jumbo_logo" },
     { src: `/logos/johnson_logo.webp`, alt: "johnson_logo" },
+    { src: `/logos/anwb_logo.webp`, alt: "anwb_logo" },
     { src: `/logos/zeeman_logo.webp`, alt: "zeeman_logo" },
     { src: `/logos/coty_logo.webp`, alt: "coty_logo" },
   ];
