@@ -1,6 +1,11 @@
 "use client";
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { SECTION_IDS, SectionId } from "@/config/sections";
+import {
+  MAX_LOAD_MS,
+  INTRO_FALLBACK_FRAMES as FALLBACK_FRAMES,
+  OUTRO_FALLBACK_FRAME as OUTRO_FALLBACK,
+} from "@/config/fallback-frames";
 
 // CONFIGURATION: Match these numbers to your FFmpeg output
 const SEQUENCES = {
@@ -8,13 +13,26 @@ const SEQUENCES = {
     id: "landing-page",
     totalFrames: 125,
     directory: `/sequences/intro`,
+    // Lighter set for phones: every 2nd frame, 1080px wide, lossy webp
+    mobile: { totalFrames: 63, directory: `/sequences/intro-mobile` },
   },
   outro: {
     id: "what-we-offer",
     totalFrames: 129,
     directory: `/sequences/outro`,
+    mobile: { totalFrames: 65, directory: `/sequences/outro-mobile` },
   },
 };
+
+// Matches Tailwind's `md` breakpoint: below this we use the mobile frame set.
+const MOBILE_QUERY = "(max-width: 767px)";
+
+// How many intro frames must be loaded before the loading screen goes away.
+const READY_FRAMES = 20;
+
+type Frame = HTMLImageElement | ImageBitmap;
+const isReady = (f: Frame | undefined): f is Frame =>
+  !!f && ("complete" in f ? f.complete : true);
 
 type ImagePanel = {
   type: "image";
@@ -375,25 +393,117 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
   const containerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const canvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const frameRefs = useRef<number[]>([]);
-  const imagesRef = useRef<{ [key: string]: HTMLImageElement[] }>({
+  const imagesRef = useRef<{ [key: string]: Frame[] }>({
     intro: [],
     outro: [],
   });
+  const isMobileRef = useRef(false);
+  const fallbackImagesRef = useRef<HTMLImageElement[]>([]);
+  const cueDismissedRef = useRef(false);
+  const lastDrawnRef = useRef<number[]>([]);
   const layoutCacheRef = useRef<{ top: number; height: number }[]>([]);
   const scrollYRef = useRef(0);
   const [showScrollIndicator, setShowScrollIndicator] = useState(true);
 
   // 1. Preload images
   useEffect(() => {
-    Object.entries(SEQUENCES).forEach(([key, config]) => {
-      const frames: HTMLImageElement[] = [];
-      for (let i = 1; i <= config.totalFrames; i++) {
+    const frameUrl = (dir: string, key: string, i: number) =>
+      `${dir}/${key}_frame_${i.toString().padStart(4, "0")}.webp`;
+
+    isMobileRef.current = window.matchMedia(MOBILE_QUERY).matches;
+
+    // Tell the loading screen (components/ui/loading-screen.tsx) the first
+    // frames are ready. Capped at MAX_LOAD_MS: if we get there first, switch
+    // the intro to its static fallback so visitors are never left waiting.
+    const markReady = () => {
+      document.documentElement.dataset.loaded = "true";
+    };
+    // The cap counts from navigation start (performance.now()), not from when
+    // React hydrated, so it matches what the visitor has actually waited.
+    const readyTimeout = setTimeout(
+      () => {
+        if (document.documentElement.dataset.loaded) return;
+        document.documentElement.dataset.fallback = "true";
+        // Static fallback: show the scroll cue only until the first scroll.
+        cueDismissedRef.current = window.scrollY > 2;
+        setShowScrollIndicator(!cueDismissedRef.current);
+        markReady();
+      },
+      Math.max(0, MAX_LOAD_MS - performance.now()),
+    );
+    // Start fetching the fallback images right away so they are ready if the
+    // worst case happens. The Image objects are kept in a ref on purpose: if
+    // they were garbage collected the browser could drop the images from
+    // memory, and showing them later would need a new request, which can get
+    // stuck behind other stalled requests on a bad connection.
+    fallbackImagesRef.current = [...FALLBACK_FRAMES, OUTRO_FALLBACK].map(
+      (f) => {
         const img = new Image();
-        img.src = `${config.directory}/${key}_frame_${i.toString().padStart(4, "0")}.webp`;
-        frames[i] = img;
+        img.src = f.src;
+        return img;
+      },
+    );
+    let introSettled = 0;
+    const onIntroFrameSettled = () => {
+      if (++introSettled >= READY_FRAMES) markReady();
+    };
+
+    // Desktop: request every frame up front (as before).
+    if (!isMobileRef.current) {
+      Object.entries(SEQUENCES).forEach(([key, config]) => {
+        const frames: Frame[] = [];
+        for (let i = 1; i <= config.totalFrames; i++) {
+          const img = new Image();
+          if (key === "intro" && i <= READY_FRAMES) {
+            img.onload = img.onerror = onIntroFrameSettled;
+          }
+          img.src = frameUrl(config.directory, key, i);
+          frames[i] = img;
+        }
+        imagesRef.current[key] = frames;
+      });
+      return () => clearTimeout(readyTimeout);
+    }
+
+    // Mobile: small frame set, loaded in order (intro first) with limited
+    // parallelism and kept as decoded bitmaps so drawing never has to decode.
+    // Frames are only stored once ready, so the draw loop can fall back to the
+    // nearest loaded frame instead of freezing.
+    let cancelled = false;
+    const queue: { key: string; i: number; url: string }[] = [];
+    Object.entries(SEQUENCES).forEach(([key, config]) => {
+      imagesRef.current[key] = [];
+      for (let i = 1; i <= config.mobile.totalFrames; i++) {
+        queue.push({ key, i, url: frameUrl(config.mobile.directory, key, i) });
       }
-      imagesRef.current[key] = frames;
     });
+
+    const loadNext = async (): Promise<void> => {
+      const job = queue.shift();
+      if (!job || cancelled) return;
+      try {
+        const img = new Image();
+        img.src = job.url;
+        await img.decode();
+        const bitmap = await createImageBitmap(img);
+        if (cancelled) bitmap.close();
+        else imagesRef.current[job.key][job.i] = bitmap;
+      } catch {
+        // Skip a failed frame; the draw loop falls back to a neighbour.
+      }
+      if (job.key === "intro" && job.i <= READY_FRAMES) onIntroFrameSettled();
+      return loadNext();
+    };
+    for (let w = 0; w < 6; w++) loadNext();
+
+    const images = imagesRef.current;
+    return () => {
+      cancelled = true;
+      clearTimeout(readyTimeout);
+      Object.values(images).forEach((frames) =>
+        frames.forEach((f) => f instanceof ImageBitmap && f.close()),
+      );
+    };
   }, []);
 
   // 1.5 Cache layout positions
@@ -427,6 +537,7 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
     const renderCanvas = () => {
       PANELS_DATA.forEach((panel, index) => {
         if (panel.type !== "sequence") return;
+        if (document.documentElement.dataset.fallback) return;
 
         const canvas = canvasRefs.current[index];
         const context = canvas?.getContext("2d");
@@ -442,23 +553,43 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
             0,
             Math.min(1, -rectTop / scrollableHeight),
           );
+          const mobile = isMobileRef.current;
+          const totalFrames = mobile
+            ? config.mobile.totalFrames
+            : config.totalFrames;
           const targetFrameIndex = Math.max(
             1,
-            Math.min(
-              config.totalFrames,
-              Math.ceil(progress * config.totalFrames),
-            ),
+            Math.min(totalFrames, Math.ceil(progress * totalFrames)),
           );
 
           if (frameRefs.current[index] === undefined)
             frameRefs.current[index] = 1;
           frameRefs.current[index] +=
-            (targetFrameIndex - frameRefs.current[index]) * 0.12;
+            (targetFrameIndex - frameRefs.current[index]) *
+            (mobile ? 0.3 : 0.12);
 
           const currentFrame = Math.round(frameRefs.current[index]);
-          const img = sequence[currentFrame];
+          let drawIndex = currentFrame;
+          let img: Frame | undefined = sequence[drawIndex];
 
-          if (img && img.complete) {
+          if (mobile) {
+            // Frame not loaded yet: use the nearest one that is, never freeze.
+            for (let d = 1; d < totalFrames && !isReady(img); d++) {
+              drawIndex = currentFrame - d;
+              img = sequence[drawIndex];
+              if (!isReady(img)) {
+                drawIndex = currentFrame + d;
+                img = sequence[drawIndex];
+              }
+            }
+            // Nothing changed since last draw: skip the work.
+            if (isReady(img) && lastDrawnRef.current[index] === drawIndex) {
+              return;
+            }
+          }
+
+          if (isReady(img)) {
+            if (mobile) lastDrawnRef.current[index] = drawIndex;
             context.clearRect(0, 0, canvas.width, canvas.height);
             const hRatio = canvas.width / img.width;
             const vRatio = canvas.height / img.height;
@@ -489,6 +620,14 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
   // 3. Scroll indicator — intro at index 0, outro at index 9
   const handleScroll = useCallback(() => {
     scrollYRef.current = window.scrollY;
+
+    // Static fallback (no scroll animation): the cue is only needed until the
+    // visitor scrolls once, then it stays hidden.
+    if (document.documentElement.dataset.fallback) {
+      if (window.scrollY > 2) cueDismissedRef.current = true;
+      setShowScrollIndicator(!cueDismissedRef.current);
+      return;
+    }
 
     const introLayout = layoutCacheRef.current[0];
     const outroLayout = layoutCacheRef.current[9];
@@ -558,6 +697,11 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
 
         // ── Sequence ────────────────────────────────────────────────────────
         if (panel.type === "sequence") {
+          // Both versions are always in the HTML; CSS (see loading-screen.tsx)
+          // shows the static one instead of the animation once the loading cap
+          // is hit, even if this JS has not arrived yet.
+          const staticFrames =
+            panel.sequenceKey === "intro" ? FALLBACK_FRAMES : [OUTRO_FALLBACK];
           return (
             <div
               key={index}
@@ -567,8 +711,8 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
               }}
               className="w-full"
             >
-              <div className="relative h-[400vh] bg-[#FEFEFE]">
-                <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">
+              <div className="nfn-seq relative h-[250svh] md:h-[400vh] bg-[#FEFEFE]">
+                <div className="sticky top-0 h-svh md:h-screen w-full flex items-center justify-center overflow-hidden">
                   <canvas
                     ref={(el) => {
                       canvasRefs.current[index] = el;
@@ -581,6 +725,23 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
                         : ""
                     }`}
                   />
+                </div>
+              </div>
+              <div className="nfn-static">
+                {/* On phones (<500px) the same 5:7 shape as the mobile section images (500x700). */}
+                <div className="w-full max-[499px]:aspect-[5/7] bg-[#FEFEFE] flex flex-col items-center justify-center gap-8 py-8">
+                  {staticFrames.map((f) => (
+                    <img
+                      key={f.src}
+                      src={f.src}
+                      alt={f.alt}
+                      className={
+                        panel.sequenceKey === "intro"
+                          ? "w-[90%] lg:w-[80%] h-auto"
+                          : "w-[90%] max-w-[640px] h-auto"
+                      }
+                    />
+                  ))}
                 </div>
               </div>
             </div>
