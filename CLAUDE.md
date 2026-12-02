@@ -60,6 +60,11 @@ unless told otherwise.
 - Small commits, short lowercase messages matching history (e.g. "header update").
 - Never commit to `main` directly while doing agent work; use a branch.
 - Don't commit, push, or open PRs unless asked.
+- **"cpp" = commit, push, PR.** When the user says "cpp" (or "commit push and PR"), do all three:
+  commit any pending changes on the current branch, `git push -u origin <branch>`, then open a
+  PR against `main` with `gh pr create` (if one already exists, just push). Report the PR URL.
+  Never push or PR from `main`, and never merge. If it can't be completed, say so explicitly
+  instead of stopping after the commit.
 - Never force-push, `reset --hard`, or delete branches/worktrees you didn't create.
 
 ## Parallel agent workflow
@@ -74,7 +79,8 @@ Several agents may run at once. To avoid collisions:
 3. **Stay in scope.** Only touch files needed for your task. If you must change shared files
    (`config/sections.ts`, `globals.css`, `package.json`, `panels.tsx` types), call it out
    explicitly, since other agents are likely editing them too and will conflict on merge.
-4. **Don't merge, push, or open PRs.** Leave your work committed on your branch.
+4. **Don't merge, push, or open PRs on your own.** Leave your work committed on your branch,
+   unless the user says "cpp" (see Git), which authorizes commit + push + PR (never merge).
 
 ## Visual review (required for any UI change)
 - Start the dev server in the background, confirm it responds (`curl -sI http://localhost:<port>`).
