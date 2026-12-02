@@ -1,6 +1,7 @@
 "use client";
 import Panels from "@/components/ui/panels";
 import Header from "@/components/ui/header";
+import Footer from "@/components/ui/footer";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { SECTION_IDS } from "@/config/sections";
 
@@ -11,6 +12,7 @@ export default function HomePage() {
     <main className="w-full">
       <Header activeId={activeId} />
       <Panels activeId={activeId} />
+      <Footer />
     </main>
   );
 }
