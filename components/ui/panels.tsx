@@ -362,7 +362,7 @@ const ClientsPanel = ({ id }: { id: SectionId }) => {
                 src={logo.src}
                 alt={logo.alt}
                 className="w-auto h-auto max-w-[120px] max-h-10 sm:max-w-[140px] sm:max-h-12 md:max-w-[160px] md:max-h-14 object-contain"
-                style={{ opacity: 0.85 }}
+                style={{ filter: "grayscale(100%)", opacity: 0.85 }}
               />
             </div>
           ))}
