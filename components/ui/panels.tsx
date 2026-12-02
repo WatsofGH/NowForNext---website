@@ -282,21 +282,22 @@ const ContactPanel = ({ id }: { id: SectionId }) => {
 
 // ─── Clients Panel ────────────────────────────────────────────────────────────
 const ClientsPanel = ({ id }: { id: SectionId }) => {
+  // `w` = relative width (x --u in the <img>), tuned so every logo has a similar visual weight
   const logos = [
-    { src: `/logos/kiwa_logo.webp`, alt: "kiwa_logo" },
-    { src: `/logos/vanoord_logo.webp`, alt: "vanoord_logo" },
-    { src: `/logos/pon_logo.webp`, alt: "pon_logo" },
-    { src: `/logos/stoltnielsen_logo.webp`, alt: "stoltnielsen_logo" },
-    { src: `/logos/tpvision_logo.webp`, alt: "tpvision_logo" },
-    { src: `/logos/swapfiets_logo.webp`, alt: "swapfiets_logo" },
-    { src: `/logos/shv_logo.webp`, alt: "shv_logo" },
-    { src: `/logos/vinci_logo.webp`, alt: "vinci_logo" },
-    { src: `/logos/campina_logo.webp`, alt: "campina_logo" },
-    { src: `/logos/jumbo_logo.webp`, alt: "jumbo_logo" },
-    { src: `/logos/johnson_logo.webp`, alt: "johnson_logo" },
-    { src: `/logos/anwb_logo.webp`, alt: "anwb_logo" },
-    { src: `/logos/zeeman_logo.webp`, alt: "zeeman_logo" },
-    { src: `/logos/coty_logo.webp`, alt: "coty_logo" },
+    { src: `/logos/kiwa_logo.webp`, alt: "kiwa_logo", w: 0.8 },
+    { src: `/logos/vanoord_logo.webp`, alt: "vanoord_logo", w: 1.23 },
+    { src: `/logos/pon_logo.webp`, alt: "pon_logo", w: 0.96 },
+    { src: `/logos/stoltnielsen_logo.webp`, alt: "stoltnielsen_logo", w: 1.35 },
+    { src: `/logos/tpvision_logo.webp`, alt: "tpvision_logo", w: 1.35 },
+    { src: `/logos/swapfiets_logo.webp`, alt: "swapfiets_logo", w: 0.9 },
+    { src: `/logos/shv_logo.webp`, alt: "shv_logo", w: 0.93 },
+    { src: `/logos/vinci_logo.webp`, alt: "vinci_logo", w: 1.22 },
+    { src: `/logos/campina_logo.webp`, alt: "campina_logo", w: 1.22 },
+    { src: `/logos/jumbo_logo.webp`, alt: "jumbo_logo", w: 1.04 },
+    { src: `/logos/johnson_logo.webp`, alt: "johnson_logo", w: 1.35 },
+    { src: `/logos/anwb_logo.webp`, alt: "anwb_logo", w: 0.75 },
+    { src: `/logos/zeeman_logo.webp`, alt: "zeeman_logo", w: 1.09 },
+    { src: `/logos/coty_logo.webp`, alt: "coty_logo", w: 0.96 },
   ];
 
   return (
@@ -361,8 +362,8 @@ const ClientsPanel = ({ id }: { id: SectionId }) => {
               <img
                 src={logo.src}
                 alt={logo.alt}
-                className="w-auto h-auto max-w-[120px] max-h-10 sm:max-w-[140px] sm:max-h-12 md:max-w-[160px] md:max-h-14 object-contain"
-                style={{ filter: "grayscale(100%)", opacity: 0.85 }}
+                className="h-auto max-w-full object-contain [--u:90px] sm:[--u:110px] md:[--u:125px]"
+                style={{ width: `calc(var(--u) * ${logo.w})`, filter: "grayscale(100%)", opacity: 0.85 }}
               />
             </div>
           ))}
