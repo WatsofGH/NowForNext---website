@@ -51,13 +51,15 @@ type SequencePanel = {
 type ContactPanel = { type: "contact"; id: SectionId };
 type WhoWeArePanel = { type: "who-we-are"; id: SectionId };
 type ClientsPanel = { type: "clients"; id: SectionId };
+type TeamPanel = { type: "team"; id: SectionId };
 type PanelData =
   | ImagePanel
   | VideoPanel
   | SequencePanel
   | ContactPanel
   | WhoWeArePanel
-  | ClientsPanel;
+  | ClientsPanel
+  | TeamPanel;
 
 const PANELS_DATA: PanelData[] = [
   { type: "sequence", sequenceKey: "intro", id: SECTION_IDS[0] },
@@ -105,7 +107,8 @@ const PANELS_DATA: PanelData[] = [
   { type: "who-we-are", id: SECTION_IDS[8] },
   { type: "sequence", sequenceKey: "outro", id: SECTION_IDS[9] },
   { type: "clients", id: SECTION_IDS[10] },
-  { type: "contact", id: SECTION_IDS[11] },
+  { type: "team", id: SECTION_IDS[11] },
+  { type: "contact", id: SECTION_IDS[12] },
 ];
 
 // ─── Who We Are Panel ──────────────────────────────────────────────────────────
@@ -296,6 +299,20 @@ const ContactPanel = ({ id }: { id: SectionId }) => {
           </p>
         </div>
       </div>
+    </div>
+  );
+};
+
+// ─── Team Panel (placeholder until prototypes are chosen) ─────────────────────
+const TeamPanel = ({ id }: { id: SectionId }) => {
+  return (
+    <div
+      id={id}
+      className="relative w-full bg-[#FEFEFE] flex items-center justify-center min-h-[50vh] p-5"
+    >
+      <h2 className="font-bold tracking-widest text-2xl md:text-4xl text-[#2D3E61]">
+        TEAM
+      </h2>
     </div>
   );
 };
@@ -717,6 +734,20 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
               }}
             >
               <ClientsPanel id={panel.id} />
+            </div>
+          );
+        }
+
+        // ── Team ────────────────────────────────────────────────────────────
+        if (panel.type === "team") {
+          return (
+            <div
+              key={index}
+              ref={(el) => {
+                containerRefs.current[index] = el;
+              }}
+            >
+              <TeamPanel id={panel.id} />
             </div>
           );
         }

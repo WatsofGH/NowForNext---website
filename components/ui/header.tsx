@@ -23,12 +23,13 @@ const Header: React.FC<HeaderProps> = ({ activeId }) => {
     { text: "WHO WE ARE",     href: `#${SECTION_IDS[8]}`, id: SECTION_IDS[8] },
     { text: "WHAT WE OFFER",  href: `#${SECTION_IDS[9]}`, id: SECTION_IDS[9] },
     { text: "CLIENTS",        href: `#${SECTION_IDS[10]}`, id: SECTION_IDS[10] },
-    { text: "CONTACT",        href: `#${SECTION_IDS[11]}`, id: SECTION_IDS[11] },
+    { text: "TEAM",           href: `#${SECTION_IDS[11]}`, id: SECTION_IDS[11] },
+    { text: "CONTACT",        href: `#${SECTION_IDS[12]}`, id: SECTION_IDS[12] },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FEFEFE] px-4 xl:px-6 pb-3 pt-4 font-['Helvetica_Neue',_Helvetica,_Arial,_sans-serif] select-none">
-      <div className="max-w-[1400px] mx-auto flex items-center justify-between">
+    <header className="sticky top-0 z-50 w-full bg-[#FEFEFE] px-4 min-[1400px]:px-6 pb-3 pt-4 font-['Helvetica_Neue',_Helvetica,_Arial,_sans-serif] select-none">
+      <div className="max-w-[1400px] min-[1400px]:max-w-[1700px] mx-auto flex items-center justify-between">
 
         {/* Logo */}
         <a
@@ -53,13 +54,13 @@ const Header: React.FC<HeaderProps> = ({ activeId }) => {
         </a>
 
         {/* Letter circles — desktop */}
-        {/* Gap tightened at lg to leave room for 4 nav links; opens up at xl */}
-        <div className="hidden lg:flex items-center gap-4 lg:gap-5 xl:gap-8">
+        {/* Compact below 1400px; at 1400px+ it grows, centred, up to 1700px with gaps that scale with viewport width */}
+        <div className="hidden lg:flex items-center gap-[clamp(0.75rem,1.2vw,0.75rem)] min-[1400px]:gap-[clamp(0.75rem,1vw,1.5rem)]">
           {letters.map((item) => (
             <a
               key={item.letter}
               href={item.href}
-              className={`w-8 h-8 xl:w-11 xl:h-11 rounded-full flex items-center justify-center font-bold text-base xl:text-xl transition-colors duration-200 cursor-pointer
+              className={`w-8 h-8 min-[1400px]:w-11 min-[1400px]:h-11 rounded-full flex items-center justify-center font-bold text-base min-[1400px]:text-xl transition-colors duration-200 cursor-pointer
               ${
                 activeId === item.id
                   ? "bg-[#1B286B] text-white"
@@ -72,14 +73,14 @@ const Header: React.FC<HeaderProps> = ({ activeId }) => {
         </div>
 
         {/* Text nav links — desktop */}
-        {/* Text size steps down at lg and back up at xl; gap follows same pattern */}
-        <nav className="hidden lg:flex items-center gap-4 lg:gap-5 xl:gap-8">
+        {/* Text size steps down below 1400px; gap follows same pattern */}
+        <nav className="hidden lg:flex items-center gap-[clamp(0.75rem,1.2vw,1.25rem)] min-[1400px]:gap-[clamp(1rem,1.3vw,2rem)]">
           {navLinks.map((item) => (
             <a
               key={item.text}
               href={item.href}
               onClick={() => setMenuOpen(false)}
-              className={`font-bold text-[0.65rem] xl:text-base tracking-widest transition-colors duration-200 whitespace-nowrap
+              className={`font-bold text-[0.65rem] min-[1400px]:text-base tracking-widest transition-colors duration-200 whitespace-nowrap
               ${
                 activeId === item.id
                   ? "text-[#2D3E61]"
