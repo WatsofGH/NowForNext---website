@@ -93,7 +93,7 @@ const WhoWeArePanel = ({ id }: { id: SectionId }) => {
   const sections = [
     {
       heading: "WHO WE ARE",
-      body: "Now for Next is a network organisation of boutique consultancy firms, who find each other in their shared values.",
+      body: "Your business transformation partner, with the customer intimacy and warmth of the boutique, and the scale and professionalism of the 1st tier.",
     },
     {
       heading: "WHAT VALUE WE DELIVER",
@@ -286,7 +286,6 @@ const ClientsPanel = ({ id }: { id: SectionId }) => {
     { src: `/logos/kiwa_logo.webp`, alt: "kiwa_logo" },
     { src: `/logos/vanoord_logo.webp`, alt: "vanoord_logo" },
     { src: `/logos/pon_logo.webp`, alt: "pon_logo" },
-    { src: `/logos/dsm_logo.webp`, alt: "dsm_logo" },
     { src: `/logos/stoltnielsen_logo.webp`, alt: "stoltnielsen_logo" },
     { src: `/logos/tpvision_logo.webp`, alt: "tpvision_logo" },
     { src: `/logos/swapfiets_logo.webp`, alt: "swapfiets_logo" },
@@ -295,6 +294,8 @@ const ClientsPanel = ({ id }: { id: SectionId }) => {
     { src: `/logos/campina_logo.webp`, alt: "campina_logo" },
     { src: `/logos/jumbo_logo.webp`, alt: "jumbo_logo" },
     { src: `/logos/johnson_logo.webp`, alt: "johnson_logo" },
+    { src: `/logos/zeeman_logo.webp`, alt: "zeeman_logo" },
+    { src: `/logos/coty_logo.webp`, alt: "coty_logo" },
   ];
 
   return (
