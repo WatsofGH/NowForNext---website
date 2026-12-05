@@ -283,6 +283,20 @@ const ContactPanel = ({ id }: { id: SectionId }) => {
               </span>
             </a>
             <br />
+            Or{" "}
+            <a
+              href="/nfn-vision-paper.pdf"
+              download="NowForNext-vision-paper.pdf"
+              className="group text-[#9EA9BA] transition-colors hover:text-[#1B286B]"
+            >
+              download the vision paper
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block text-[0.9em] opacity-0 transition group-hover:translate-x-[3px] group-hover:opacity-100"
+              >
+                →
+              </span>
+            </a>
           </p>
 
           <p
