@@ -416,7 +416,9 @@ const TeamPanel = ({ id }: { id: SectionId }) => {
         TEAM
       </h2>
       {/* The circle's text gets too small to read below `lg`. */}
-      <div className="mx-auto hidden max-w-[960px] lg:block">
+      {/* Same size as the circle in the outro animation: 992px of its 1920x1080
+          canvas, fitted in 80vw x 100vh and scaled by 0.8. */}
+      <div className="mx-auto hidden w-[min(33.07vw,73.48vh)] lg:block">
         <TeamCircle />
       </div>
       <div className="lg:hidden">
