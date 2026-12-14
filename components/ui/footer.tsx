@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 // Legal company details (art. 3:15d BW). Values marked TODO are pending from the client.
-const LEGAL = {
+export const LEGAL = {
   name: "Now for Next B.V.",
   tradeName: "Now for Nxt",
   kvk: "89643852",
