@@ -412,7 +412,17 @@ const ContactPanel = ({ id }: { id: SectionId }) => {
 const TeamPanel = ({ id }: { id: SectionId }) => {
   return (
     <div id={id} className="relative w-full bg-[#FEFEFE] px-5 py-10">
-      <h2 className="mb-8 text-center font-bold tracking-widest text-2xl md:text-4xl text-[#2D3E61]">
+      <h2
+        className="
+          mb-8 text-center
+          text-[1.6rem] sm:text-[2rem] md:text-[2.4rem] lg:text-[2.8rem] xl:text-[3rem]
+          font-extrabold leading-tight tracking-tight
+        "
+        style={{
+          fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          color: "#1B286B",
+        }}
+      >
         TEAM
       </h2>
       {/* The circle's text gets too small to read below `lg`. */}
