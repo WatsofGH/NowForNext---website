@@ -1,6 +1,8 @@
 "use client";
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { SECTION_IDS, SectionId } from "@/config/sections";
+import { TeamCircle } from "@/components/team/team-circle";
+import { TeamList } from "@/components/team/team-list";
 import {
   MAX_LOAD_MS,
   INTRO_FALLBACK_FRAMES as FALLBACK_FRAMES,
@@ -42,7 +44,12 @@ type ImagePanel = {
   mobileSrc?: string;
   id: SectionId;
 };
-type VideoPanel = { type: "video"; src: string; id: SectionId };
+type VideoPanel = {
+  type: "video";
+  src: string;
+  poster: string;
+  id: SectionId;
+};
 type SequencePanel = {
   type: "sequence";
   sequenceKey: "intro" | "outro";
@@ -101,7 +108,8 @@ const PANELS_DATA: PanelData[] = [
   },
   {
     type: "video",
-    src: "https://player.vimeo.com/video/1186999497?title=0&byline=0&portrait=0",
+    src: "https://player.vimeo.com/video/1255177829?autopause=0&player_id=0&app_id=58479&dnt=1&title=0&byline=0&portrait=0&badge=0&color=1B286B",
+    poster: `/desktop/why-we-started-cover.webp`,
     id: SECTION_IDS[7],
   },
   { type: "who-we-are", id: SECTION_IDS[8] },
@@ -110,6 +118,88 @@ const PANELS_DATA: PanelData[] = [
   { type: "team", id: SECTION_IDS[11] },
   { type: "contact", id: SECTION_IDS[12] },
 ];
+
+// ─── Video Embed ───────────────────────────────────────────────────────────────
+// A local cover sits on top of the Vimeo player. The player (dnt=1, so no tracking
+// cookies) is preloaded hidden once the section is near the viewport, so a click
+// on the cover can start playback without waiting for the iframe to load.
+const VIDEO_TITLE = "Are you leading the change?";
+
+const VideoEmbed = ({ src, poster }: { src: string; poster: string }) => {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [preload, setPreload] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setPreload(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Once the player has loaded and the cover was clicked, tell it to play.
+  useEffect(() => {
+    if (playing && ready) {
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ method: "play" }),
+        "https://player.vimeo.com",
+      );
+    }
+  }, [playing, ready]);
+
+  return (
+    <div
+      ref={wrapperRef}
+      className="relative w-full max-w-[1200px] aspect-video overflow-hidden"
+    >
+      {(preload || playing) && (
+        <iframe
+          ref={iframeRef}
+          className="absolute -top-px -left-px w-[calc(100%+2px)] h-[calc(100%+2px)] max-w-none border-0"
+          frameBorder="0"
+          src={src}
+          title={VIDEO_TITLE}
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          onLoad={() => setReady(true)}
+        />
+      )}
+      {!playing && (
+        <button
+          type="button"
+          onClick={() => setPlaying(true)}
+          aria-label={`Play video: ${VIDEO_TITLE}`}
+          className="group absolute inset-0 w-full h-full cursor-pointer"
+        >
+          <img
+            src={poster}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#1B286B] shadow-lg transition-transform group-hover:scale-110 group-focus-visible:scale-110">
+              <svg viewBox="0 0 24 24" className="w-7 h-7 sm:w-9 sm:h-9 ml-1 fill-white" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+          </span>
+        </button>
+      )}
+    </div>
+  );
+};
 
 // ─── Who We Are Panel ──────────────────────────────────────────────────────────
 const WhoWeArePanel = ({ id }: { id: SectionId }) => {
@@ -318,16 +408,22 @@ const ContactPanel = ({ id }: { id: SectionId }) => {
   );
 };
 
-// ─── Team Panel (placeholder until prototypes are chosen) ─────────────────────
+// ─── Team Panel ─────────────────────────────────────────────────────────────────
 const TeamPanel = ({ id }: { id: SectionId }) => {
   return (
-    <div
-      id={id}
-      className="relative w-full bg-[#FEFEFE] flex items-center justify-center min-h-[50vh] p-5"
-    >
-      <h2 className="font-bold tracking-widest text-2xl md:text-4xl text-[#2D3E61]">
+    <div id={id} className="relative w-full bg-[#FEFEFE] px-5 py-10">
+      <h2 className="mb-8 text-center font-bold tracking-widest text-2xl md:text-4xl text-[#2D3E61]">
         TEAM
       </h2>
+      {/* The circle's text gets too small to read below `lg`. */}
+      {/* Same size as the circle in the outro animation: 992px of its 1920x1080
+          canvas, fitted in 80vw x 100vh and scaled by 0.8. */}
+      <div className="mx-auto hidden w-[min(33.07vw,73.48vh)] lg:block">
+        <TeamCircle />
+      </div>
+      <div className="lg:hidden">
+        <TeamList />
+      </div>
     </div>
   );
 };
@@ -865,14 +961,7 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
               >
                 WHY WE STARTED
               </h2>
-              <div className="w-full max-w-[1200px] aspect-video">
-                <iframe
-                  className="w-full h-full"
-                  src={panel.src}
-                  title="Vimeo video"
-                  allowFullScreen
-                />
-              </div>
+              <VideoEmbed src={panel.src} poster={panel.poster} />
             </div>
           );
         }

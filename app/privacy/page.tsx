@@ -1,25 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Footer from "@/components/ui/footer";
+import Footer, { LEGAL } from "@/components/ui/footer";
 
 export const metadata: Metadata = {
   title: "Privacy statement | NowForNext",
   description: "Privacy statement of Now for Next B.V.",
 };
 
-// TODO: replace placeholder lorem ipsum with the real privacy statement text.
-const SECTIONS = [
-  "1. Introduction",
-  "2. Personal data we process",
-  "3. Purposes and legal basis",
-  "4. Retention period",
-  "5. Sharing with third parties",
-  "6. Your rights",
-  "7. Contact and complaints",
-];
+const LAST_UPDATED = "14 December 2026";
 
-const LOREM =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.";
+const VIMEO_TITLE = "Embedded video (Vimeo)";
+const BODY = "mt-2 leading-[1.8] text-[clamp(0.85rem,1.3vw,1rem)]";
+const LINK = "underline hover:text-[#9EA9BA] transition-colors";
 
 export default function PrivacyPage() {
   return (
@@ -41,12 +33,78 @@ export default function PrivacyPage() {
             <h1 className="mb-10 text-[1.6rem] sm:text-[2rem] md:text-[2.4rem] lg:text-[2.8rem] xl:text-[3rem] font-extrabold leading-tight tracking-tight">
               PRIVACY STATEMENT
             </h1>
-            {SECTIONS.map((title) => (
-              <section key={title} className="mb-8">
-                <h2 className="text-lg md:text-xl font-bold">{title}</h2>
-                <p className="mt-2 leading-[1.8] text-[clamp(0.85rem,1.3vw,1rem)]">{LOREM}</p>
-              </section>
-            ))}
+            <p className={`${BODY} mb-8`}>Last updated: {LAST_UPDATED}</p>
+
+            <section className="mb-8">
+              <h2 className="text-lg md:text-xl font-bold">Who we are</h2>
+              <p className={BODY}>
+                {LEGAL.name}, {LEGAL.address}, Chamber of Commerce (KvK) {LEGAL.kvk}, is responsible
+                for the processing of personal data described here. You can reach us at{" "}
+                <a className={LINK} href={`mailto:${LEGAL.email}`}>
+                  {LEGAL.email}
+                </a>
+                . This website is a business card: it has no forms, accounts or analytics.
+              </p>
+            </section>
+
+            <section className="mb-8">
+              <h2 className="text-lg md:text-xl font-bold">When you email us</h2>
+              <p className={BODY}>
+                If you send us an email, we process your email address, name and the contents of your
+                message to answer you and to follow up on your request. We keep this correspondence
+                for as long as needed for that purpose and periodically clear out old messages, unless
+                a business relationship or a legal obligation requires us to keep them longer. Our
+                email provider handles the messages on our behalf. Legal basis: legitimate interest.
+              </p>
+            </section>
+
+            <section className="mb-8">
+              <h2 className="text-lg md:text-xl font-bold">Visiting this website</h2>
+              <p className={BODY}>
+                The website is hosted on GitHub Pages (GitHub, Inc., part of Microsoft, United States).
+                When you visit, GitHub receives technical data such as your IP address and browser
+                details to deliver the pages and keep the service secure. We do not receive or use this
+                data. See{" "}
+                <a className={LINK} href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">
+                  GitHub&rsquo;s privacy statement
+                </a>
+                . Legal basis: legitimate interest.
+              </p>
+            </section>
+
+            <section className="mb-8">
+              <h2 className="text-lg md:text-xl font-bold">{VIMEO_TITLE}</h2>
+              <p className={BODY}>
+                Our website embeds a video hosted by Vimeo, Inc. (United States). It loads in the
+                background as you scroll towards it, so Vimeo receives your IP address and browser
+                details even if you don&rsquo;t play it. We use Vimeo&rsquo;s &ldquo;do not
+                track&rdquo; setting, so no tracking cookies are set. See Vimeo&rsquo;s privacy policy:{" "}
+                <a className={LINK} href="https://vimeo.com/privacy" target="_blank" rel="noopener">
+                  https://vimeo.com/privacy
+                </a>
+                . Legal basis: legitimate interest.
+              </p>
+            </section>
+
+            <section className="mb-8">
+              <h2 className="text-lg md:text-xl font-bold">Cookies</h2>
+              <p className={BODY}>
+                We do not place cookies or store anything on your device, and we do not use analytics
+                or advertising tools, so there is no cookie banner.
+              </p>
+            </section>
+
+            <section className="mb-8">
+              <h2 className="text-lg md:text-xl font-bold">Your rights</h2>
+              <p className={BODY}>
+                You can ask us for access to, correction or deletion of your personal data, restriction
+                of its processing, a copy of it, or object to its use. Email us at{" "}
+                <a className={LINK} href={`mailto:${LEGAL.email}`}>
+                  {LEGAL.email}
+                </a>
+                ; we reply within one month. We do not make automated decisions about you.
+              </p>
+            </section>
           </div>
         </div>
       </main>

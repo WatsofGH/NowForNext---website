@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 // Legal company details (art. 3:15d BW). Values marked TODO are pending from the client.
-const LEGAL = {
+export const LEGAL = {
   name: "Now for Next B.V.",
   kvk: "89643852",
   vat: "[VAT number to follow]", // TODO: btw-id from client
