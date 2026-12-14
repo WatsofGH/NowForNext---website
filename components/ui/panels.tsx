@@ -228,8 +228,9 @@ const ContactPanel = ({ id }: { id: SectionId }) => {
               lineHeight: 1.8,
             }}
           >
-            For more information:
+            <strong>For more information:</strong>
             <br />
+            Mail to{" "}
             {/* First Email Link */}
             <a
               href={`mailto:info@nowfornext.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`}
