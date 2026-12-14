@@ -1,6 +1,8 @@
 "use client";
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { SECTION_IDS, SectionId } from "@/config/sections";
+import { TeamCircle } from "@/components/team/team-circle";
+import { TeamList } from "@/components/team/team-list";
 import {
   MAX_LOAD_MS,
   INTRO_FALLBACK_FRAMES as FALLBACK_FRAMES,
@@ -406,16 +408,20 @@ const ContactPanel = ({ id }: { id: SectionId }) => {
   );
 };
 
-// ─── Team Panel (placeholder until prototypes are chosen) ─────────────────────
+// ─── Team Panel ─────────────────────────────────────────────────────────────────
 const TeamPanel = ({ id }: { id: SectionId }) => {
   return (
-    <div
-      id={id}
-      className="relative w-full bg-[#FEFEFE] flex items-center justify-center min-h-[50vh] p-5"
-    >
-      <h2 className="font-bold tracking-widest text-2xl md:text-4xl text-[#2D3E61]">
+    <div id={id} className="relative w-full bg-[#FEFEFE] px-5 py-10">
+      <h2 className="mb-8 text-center font-bold tracking-widest text-2xl md:text-4xl text-[#2D3E61]">
         TEAM
       </h2>
+      {/* The circle's text gets too small to read below `lg`. */}
+      <div className="mx-auto hidden max-w-[960px] lg:block">
+        <TeamCircle />
+      </div>
+      <div className="lg:hidden">
+        <TeamList />
+      </div>
     </div>
   );
 };
