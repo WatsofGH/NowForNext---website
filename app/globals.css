@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Space Grotesk Watsof";
+  src: url("/fonts/space-grotesk-watsof.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* Watsof wordmark style: Space Grotesk 500, tight tracking, lowercase (font holds only "watsof"). */
+.watsof-wordmark {
+  font-family: "Space Grotesk Watsof", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.025em;
+}
+
 html,
 body {
   overscroll-behavior: none;
