@@ -54,7 +54,7 @@ export default function PrivacyPage() {
                 message to answer you and to follow up on your request. We keep this correspondence
                 for as long as needed for that purpose and periodically clear out old messages, unless
                 a business relationship or a legal obligation requires us to keep them longer. Our
-                email provider handles the messages on our behalf.
+                email provider handles the messages on our behalf. Legal basis: legitimate interest.
               </p>
             </section>
 
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
                 <a className={LINK} href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">
                   GitHub&rsquo;s privacy statement
                 </a>
-                .
+                . Legal basis: legitimate interest.
               </p>
             </section>
 
@@ -82,7 +82,7 @@ export default function PrivacyPage() {
                 <a className={LINK} href="https://vimeo.com/privacy" target="_blank" rel="noopener">
                   https://vimeo.com/privacy
                 </a>
-                .
+                . Legal basis: legitimate interest.
               </p>
             </section>
 
