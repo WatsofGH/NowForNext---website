@@ -1,8 +1,9 @@
 import LOADING_LOGO_SRC from "@/components/ui/loading-logo";
 
-// Loading screen shown only when the page is slow to get ready.
+// Loading screen shown only when the page is slow to get ready. Homepage only:
+// other pages have nothing to wait for and never set `data-loaded`.
 //
-// Rendered as static HTML (no client JS) so it appears as soon as the HTML
+// Part of the static HTML (needs no client JS) so it appears as soon as the HTML
 // arrives, even before the JS bundle has downloaded on a slow connection.
 // The logo is inlined as a data URI (see loading-logo.ts), so it needs no
 // extra request either.

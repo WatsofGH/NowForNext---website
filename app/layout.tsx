@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css"; // Your Tailwind styles
 import { preload } from "react-dom";
-import LoadingScreen from "@/components/ui/loading-screen";
 import {
   INTRO_FALLBACK_FRAMES,
   OUTRO_FALLBACK_FRAME,
@@ -27,7 +26,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <LoadingScreen />
         {/* Nav or Header goes here if it appears on every page */}
         <main suppressHydrationWarning>{children}</main>
         {/* Footer goes here */}

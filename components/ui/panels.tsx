@@ -556,6 +556,12 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
     };
     // The cap counts from navigation start (performance.now()), not from when
     // React hydrated, so it matches what the visitor has actually waited.
+    // If the site was opened on another page (e.g. /privacy) and the visitor
+    // clicked through to here, the wait only starts now.
+    const [nav] = performance.getEntriesByType("navigation");
+    const openedHere =
+      !nav || new URL(nav.name).pathname === window.location.pathname;
+    const waited = openedHere ? performance.now() : 0;
     const readyTimeout = setTimeout(
       () => {
         if (document.documentElement.dataset.loaded) return;
@@ -565,7 +571,7 @@ const PanelGrid = ({ activeId }: { activeId: string }) => {
         setShowScrollIndicator(!cueDismissedRef.current);
         markReady();
       },
-      Math.max(0, MAX_LOAD_MS - performance.now()),
+      Math.max(0, MAX_LOAD_MS - waited),
     );
     // Start fetching the fallback images right away so they are ready if the
     // worst case happens. The Image objects are kept in a ref on purpose: if
