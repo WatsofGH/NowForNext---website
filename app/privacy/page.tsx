@@ -7,19 +7,11 @@ export const metadata: Metadata = {
   description: "Privacy statement of Now for Next B.V.",
 };
 
-// TODO: replace placeholder lorem ipsum with the real privacy statement text.
-const SECTIONS = [
-  "1. Introduction",
-  "2. Personal data we process",
-  "3. Purposes and legal basis",
-  "4. Retention period",
-  "5. Sharing with third parties",
-  "6. Your rights",
-  "7. Contact and complaints",
+// TODO: the full privacy statement is written in a separate ticket; this only covers the Vimeo embed.
+const VIMEO_TITLE = "Embedded video (Vimeo)";
+const VIMEO_PARAGRAPHS = [
+  "Our website embeds a video hosted by Vimeo, Inc. (United States). It loads in the background as you scroll towards it, so Vimeo receives your IP address and browser details even if you don't play it. We use Vimeo's \u201Cdo not track\u201D setting, so no tracking cookies are set. Legal basis: legitimate interest. See Vimeo's privacy policy: https://vimeo.com/privacy.",
 ];
-
-const LOREM =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.";
 
 export default function PrivacyPage() {
   return (
@@ -41,12 +33,14 @@ export default function PrivacyPage() {
             <h1 className="mb-10 text-[1.6rem] sm:text-[2rem] md:text-[2.4rem] lg:text-[2.8rem] xl:text-[3rem] font-extrabold leading-tight tracking-tight">
               PRIVACY STATEMENT
             </h1>
-            {SECTIONS.map((title) => (
-              <section key={title} className="mb-8">
-                <h2 className="text-lg md:text-xl font-bold">{title}</h2>
-                <p className="mt-2 leading-[1.8] text-[clamp(0.85rem,1.3vw,1rem)]">{LOREM}</p>
-              </section>
-            ))}
+            <section className="mb-8">
+              <h2 className="text-lg md:text-xl font-bold">{VIMEO_TITLE}</h2>
+              {VIMEO_PARAGRAPHS.map((text) => (
+                <p key={text} className="mt-2 leading-[1.8] text-[clamp(0.85rem,1.3vw,1rem)]">
+                  {text}
+                </p>
+              ))}
+            </section>
           </div>
         </div>
       </main>
