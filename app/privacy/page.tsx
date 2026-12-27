@@ -43,7 +43,7 @@ export default function PrivacyPage() {
                 <a className={LINK} href={`mailto:${LEGAL.email}`}>
                   {LEGAL.email}
                 </a>
-                . This website is a business card: it has no forms, accounts or analytics.
+                . This website has no forms, accounts or analytics.
               </p>
             </section>
 
@@ -83,9 +83,9 @@ export default function PrivacyPage() {
                 details even if you don&rsquo;t play it. We use Vimeo&rsquo;s &ldquo;do not
                 track&rdquo; setting, so no tracking cookies are set. Vimeo may process data in the
                 United States under the EU-US Data Privacy Framework or standard contractual clauses.
-                See Vimeo&rsquo;s privacy policy:{" "}
+                See{" "}
                 <a className={LINK} href="https://vimeo.com/privacy" target="_blank" rel="noopener">
-                  https://vimeo.com/privacy
+                  Vimeo&rsquo;s privacy policy
                 </a>
                 . Legal basis: our legitimate interest in showing our video on this website.
               </p>
