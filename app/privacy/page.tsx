@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Privacy statement of Now for Next B.V.",
 };
 
-const LAST_UPDATED = "14 December 2026";
+const LAST_UPDATED = "27 December 2026";
 
 const VIMEO_TITLE = "Embedded video (Vimeo)";
 const BODY = "mt-2 leading-[1.8] text-[clamp(0.85rem,1.3vw,1rem)]";
@@ -54,7 +54,9 @@ export default function PrivacyPage() {
                 message to answer you and to follow up on your request. We keep this correspondence
                 for as long as needed for that purpose and periodically clear out old messages, unless
                 a business relationship or a legal obligation requires us to keep them longer. Our
-                email provider handles the messages on our behalf. Legal basis: legitimate interest.
+                email provider, Microsoft, handles the messages on our behalf and may process data in the
+                United States under the EU-US Data Privacy Framework or standard contractual clauses.
+                Legal basis: our legitimate interest in answering enquiries.
               </p>
             </section>
 
@@ -64,11 +66,12 @@ export default function PrivacyPage() {
                 The website is hosted on GitHub Pages (GitHub, Inc., part of Microsoft, United States).
                 When you visit, GitHub receives technical data such as your IP address and browser
                 details to deliver the pages and keep the service secure. We do not receive or use this
-                data. See{" "}
+                data. GitHub may process it in the United States under the EU-US Data Privacy Framework or
+                standard contractual clauses. See{" "}
                 <a className={LINK} href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">
                   GitHub&rsquo;s privacy statement
                 </a>
-                . Legal basis: legitimate interest.
+                . Legal basis: our legitimate interest in running a secure website.
               </p>
             </section>
 
@@ -78,19 +81,21 @@ export default function PrivacyPage() {
                 Our website embeds a video hosted by Vimeo, Inc. (United States). It loads in the
                 background as you scroll towards it, so Vimeo receives your IP address and browser
                 details even if you don&rsquo;t play it. We use Vimeo&rsquo;s &ldquo;do not
-                track&rdquo; setting, so no tracking cookies are set. See Vimeo&rsquo;s privacy policy:{" "}
+                track&rdquo; setting, so no tracking cookies are set. Vimeo may process data in the
+                United States under the EU-US Data Privacy Framework or standard contractual clauses.
+                See Vimeo&rsquo;s privacy policy:{" "}
                 <a className={LINK} href="https://vimeo.com/privacy" target="_blank" rel="noopener">
                   https://vimeo.com/privacy
                 </a>
-                . Legal basis: legitimate interest.
+                . Legal basis: our legitimate interest in showing our video on this website.
               </p>
             </section>
 
             <section className="mb-8">
               <h2 className="text-lg md:text-xl font-bold">Cookies</h2>
               <p className={BODY}>
-                We do not place cookies or store anything on your device, and we do not use analytics
-                or advertising tools, so there is no cookie banner.
+                We do not use analytics or advertising cookies. The embedded Vimeo video sets only
+                cookies needed to secure and run the player, so there is no cookie banner.
               </p>
             </section>
 
@@ -102,7 +107,12 @@ export default function PrivacyPage() {
                 <a className={LINK} href={`mailto:${LEGAL.email}`}>
                   {LEGAL.email}
                 </a>
-                ; we reply within one month. We do not make automated decisions about you.
+                ; we reply within one month. We do not make automated decisions about you. You can also
+                lodge a complaint with the Dutch Data Protection Authority (
+                <a className={LINK} href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">
+                  Autoriteit Persoonsgegevens
+                </a>
+                ).
               </p>
             </section>
           </div>
