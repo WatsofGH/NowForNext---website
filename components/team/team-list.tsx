@@ -27,16 +27,16 @@ const Person = ({ member }: { member: TeamMember }) => (
 // Small-screen version of TeamCircle: the same content as stacked cards.
 export const TeamList = () => {
   const groups = [
-    {
-      id: "orchestration",
-      title: TEAM_HEADING.join(" "),
-      members: TEAM_MEMBERS.filter((m) => !m.topic),
-    },
     ...TOPIC_CIRCLES.map(({ id, label }) => ({
       id,
       title: `${id} · ${label}`,
       members: TEAM_MEMBERS.filter((m) => m.topic === id),
     })),
+    {
+      id: "orchestration",
+      title: TEAM_HEADING.join(" "),
+      members: TEAM_MEMBERS.filter((m) => !m.topic),
+    },
   ];
 
   return (

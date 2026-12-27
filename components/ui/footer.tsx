@@ -1,10 +1,10 @@
 import Link from "next/link";
 
-// Legal company details (art. 3:15d BW). Values marked TODO are pending from the client.
+// Legal company details (art. 3:15d BW). Confirmed by the client.
 export const LEGAL = {
   name: "Now for Next B.V.",
   kvk: "89643852",
-  vat: "[VAT number to follow]", // TODO: btw-id from client
+  vat: "NL865052189B01",
   address: "van der Leelaan 13, 3941 RN Doorn", // main establishment per KvK
   email: "info@nowfornext.org",
 };

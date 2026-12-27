@@ -411,10 +411,10 @@ const ContactPanel = ({ id }: { id: SectionId }) => {
 // ─── Team Panel ─────────────────────────────────────────────────────────────────
 const TeamPanel = ({ id }: { id: SectionId }) => {
   return (
-    <div id={id} className="relative w-full bg-[#FEFEFE] px-5 py-10">
+    <div id={id} className="relative w-full bg-[#FEFEFE] px-5 py-10 lg:pb-20">
       <h2
         className="
-          mb-8 text-center
+          mb-8 text-center lg:mb-16
           text-[1.6rem] sm:text-[2rem] md:text-[2.4rem] lg:text-[2.8rem] xl:text-[3rem]
           font-extrabold leading-tight tracking-tight
         "
@@ -426,9 +426,9 @@ const TeamPanel = ({ id }: { id: SectionId }) => {
         TEAM
       </h2>
       {/* The circle's text gets too small to read below `lg`. */}
-      {/* Same size as the circle in the outro animation: 992px of its 1920x1080
-          canvas, fitted in 80vw x 100vh and scaled by 0.8. */}
-      <div className="mx-auto hidden w-[min(33.07vw,73.48vh)] lg:block">
+      {/* Based on the circle in the outro animation: 992px of its 1920x1080
+          canvas, fitted in 80vw x 100vh and scaled by 0.8, then 15% larger. */}
+      <div className="mx-auto hidden w-[min(38.03vw,84.5vh)] lg:block">
         <TeamCircle />
       </div>
       <div className="lg:hidden">
