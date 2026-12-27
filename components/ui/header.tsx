@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { SECTION_IDS, SectionId } from "@/config/sections";
+import { SHOW_TEAM } from "@/config/team";
 
 interface HeaderProps {
   activeId: string;
@@ -23,7 +24,9 @@ const Header: React.FC<HeaderProps> = ({ activeId }) => {
     { text: "WHO WE ARE",     href: `#${SECTION_IDS[8]}`, id: SECTION_IDS[8] },
     { text: "WHAT WE OFFER",  href: `#${SECTION_IDS[9]}`, id: SECTION_IDS[9] },
     { text: "CLIENTS",        href: `#${SECTION_IDS[10]}`, id: SECTION_IDS[10] },
-    { text: "TEAM",           href: `#${SECTION_IDS[11]}`, id: SECTION_IDS[11] },
+    ...(SHOW_TEAM
+      ? [{ text: "TEAM", href: `#${SECTION_IDS[11]}`, id: SECTION_IDS[11] }]
+      : []),
     { text: "CONTACT",        href: `#${SECTION_IDS[12]}`, id: SECTION_IDS[12] },
   ];
 

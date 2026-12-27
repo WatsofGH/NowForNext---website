@@ -1,5 +1,8 @@
 // Content and layout of the team section.
 
+/** Set to true to show the team section and its nav link again. */
+export const SHOW_TEAM: boolean = false;
+
 export type TeamMember = {
   id: string;
   name: string;

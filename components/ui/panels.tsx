@@ -3,6 +3,7 @@ import React, { useRef, useEffect, useState, useCallback } from "react";
 import { SECTION_IDS, SectionId } from "@/config/sections";
 import { TeamCircle } from "@/components/team/team-circle";
 import { TeamList } from "@/components/team/team-list";
+import { SHOW_TEAM } from "@/config/team";
 import {
   MAX_LOAD_MS,
   INTRO_FALLBACK_FRAMES as FALLBACK_FRAMES,
@@ -115,7 +116,7 @@ const PANELS_DATA: PanelData[] = [
   { type: "who-we-are", id: SECTION_IDS[8] },
   { type: "sequence", sequenceKey: "outro", id: SECTION_IDS[9] },
   { type: "clients", id: SECTION_IDS[10] },
-  { type: "team", id: SECTION_IDS[11] },
+  ...(SHOW_TEAM ? [{ type: "team" as const, id: SECTION_IDS[11] }] : []),
   { type: "contact", id: SECTION_IDS[12] },
 ];
 
